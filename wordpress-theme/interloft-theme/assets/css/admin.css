@@ -1,0 +1,172 @@
+/**
+ * INTERloft Theme – WordPress Admin Styles
+ * Enhances the WP admin area to match the brand.
+ */
+
+/* ── Admin Color Scheme ─────────────────────────────────────────────────────── */
+:root {
+  --il-admin-brand: #1A1614;
+  --il-admin-accent: #DDD3C5;
+  --il-admin-bg: #F8F5F0;
+  --il-admin-muted: #7A6F65;
+}
+
+/* ── Post List: thumbnail column ─────────────────────────────────────────────── */
+.column-thumbnail img,
+.column-interloft_image img {
+  width: 60px;
+  height: 75px;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Admin bar ───────────────────────────────────────────────────────────────── */
+#wpadminbar {
+  background: var(--il-admin-brand) !important;
+}
+#wpadminbar .ab-item,
+#wpadminbar a.ab-item {
+  color: #f0ece6 !important;
+}
+#wpadminbar:not(.mobile) .ab-top-menu > li:hover > .ab-item,
+#wpadminbar:not(.mobile) .ab-top-menu > li.hover > .ab-item {
+  background: rgba(255,255,255,0.1) !important;
+  color: #fff !important;
+}
+
+/* ── Sidebar menu ────────────────────────────────────────────────────────────── */
+#adminmenuback,
+#adminmenuwrap,
+#adminmenu,
+#adminmenu .wp-submenu {
+  background: var(--il-admin-brand) !important;
+}
+
+#adminmenu li.menu-top:hover > a,
+#adminmenu .wp-submenu a:hover,
+#adminmenu a:hover {
+  background: rgba(255,255,255,0.08) !important;
+  color: #fff !important;
+}
+
+#adminmenu .current > a,
+#adminmenu .wp-menu-open > a {
+  background: rgba(255,255,255,0.15) !important;
+  color: #fff !important;
+}
+
+#adminmenu .wp-submenu a {
+  color: rgba(255,255,255,0.65) !important;
+}
+#adminmenu .wp-submenu .current a,
+#adminmenu .wp-submenu a:hover {
+  color: #fff !important;
+}
+
+/* ── Post type labels in admin ───────────────────────────────────────────────── */
+.post-type-produit .il-badge,
+.post-type-collaborateur .il-badge,
+.post-type-collection .il-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  border-radius: 2px;
+  background: var(--il-admin-accent);
+  color: var(--il-admin-brand);
+  font-weight: 500;
+}
+
+/* ── ACF field group styling ─────────────────────────────────────────────────── */
+.acf-field .acf-label label {
+  font-weight: 600;
+  color: var(--il-admin-brand);
+}
+
+/* ── WP Editor / page title ──────────────────────────────────────────────────── */
+#titlediv #title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* ── Media library thumbnails ────────────────────────────────────────────────── */
+.attachment-preview .thumbnail {
+  background: var(--il-admin-bg);
+}
+
+/* ── Admin notices ───────────────────────────────────────────────────────────── */
+.notice-interloft {
+  border-left-color: var(--il-admin-brand) !important;
+  background: var(--il-admin-bg) !important;
+}
+
+/* ── Submit button ───────────────────────────────────────────────────────────── */
+.button-primary {
+  background: var(--il-admin-brand) !important;
+  border-color: var(--il-admin-brand) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.button-primary:hover,
+.button-primary:focus {
+  background: #2e2825 !important;
+  border-color: #2e2825 !important;
+}
+
+/* ── INTERloft options page ──────────────────────────────────────────────────── */
+.interloft-options-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0 16px;
+  border-bottom: 1px solid #e0dbd5;
+  margin-bottom: 24px;
+}
+.interloft-options-header img {
+  height: 40px;
+  width: auto;
+}
+.interloft-options-header h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--il-admin-brand);
+  margin: 0;
+}
+
+/* ── Column widths for CPT list tables ───────────────────────────────────────── */
+.column-thumbnail { width: 80px; }
+.column-category  { width: 140px; }
+.column-collection { width: 160px; }
+.column-status    { width: 80px; }
+
+/* ── Quick Edit ──────────────────────────────────────────────────────────────── */
+.quick-edit-row .inline-edit-col {
+  font-size: 13px;
+}
+
+/* ── Dashboard widget ────────────────────────────────────────────────────────── */
+#interloft-dashboard-widget .inside {
+  padding: 12px;
+}
+#interloft-dashboard-widget .stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0ece6;
+  font-size: 13px;
+}
+#interloft-dashboard-widget .stat-number {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--il-admin-brand);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────────── */
+@media screen and (max-width: 782px) {
+  #adminmenuback,
+  #adminmenuwrap {
+    background: var(--il-admin-brand) !important;
+  }
+}

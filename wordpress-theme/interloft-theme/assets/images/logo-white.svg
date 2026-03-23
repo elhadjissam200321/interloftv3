@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 211 56" fill="none">
+  <!-- INTERloft wordmark placeholder – light/white version for hero overlay -->
+  <text x="0" y="38"
+    font-family="'Cormorant Garamond', 'Times New Roman', serif"
+    font-size="32"
+    font-weight="300"
+    letter-spacing="0.18em"
+    fill="#F8F5F0">INTERloft</text>
+  <line x1="0" y1="46" x2="211" y2="46" stroke="#F8F5F0" stroke-width="0.5" opacity="0.4"/>
+</svg>

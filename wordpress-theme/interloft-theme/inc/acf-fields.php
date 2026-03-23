@@ -163,7 +163,7 @@ function interloft_register_acf_fields() {
                 'max'       => 20,
             ],
         ],
-        'location' => [ [ [ 'param' => 'post_type', 'operator' == '==', 'value' => 'collection' ] ] ],
+        'location' => [ [ [ 'param' => 'post_type', 'operator' => '==', 'value' => 'collection' ] ] ],
         'menu_order' => 0,
     ] );
 

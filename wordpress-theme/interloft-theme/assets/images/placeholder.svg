@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#EDE7DC"/>
+  <rect x="350" y="450" width="100" height="100" rx="2" fill="#DDD3C5"/>
+  <path d="M380 480 L420 480 L420 520 L380 520 Z M390 490 L410 490 L410 510 L390 510 Z" fill="#C8BFB3" opacity="0.6"/>
+  <text x="400" y="560" font-family="'Inter', sans-serif" font-size="13" letter-spacing="0.2em" text-anchor="middle" fill="#7A6F65" text-transform="uppercase">IMAGE</text>
+</svg>
