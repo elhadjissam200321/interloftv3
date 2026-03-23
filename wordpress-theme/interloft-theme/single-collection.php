@@ -9,9 +9,10 @@ the_post();
 
 global $post;
 $title       = get_the_title();
-$description = get_field( 'page_description' ) ?: get_the_excerpt();
-$subtitle    = get_field( 'collection_subtitle' ) ?: 'COLLECTION';
-$prod_ids    = get_field( 'collection_produits' ) ?: [];
+$description = get_post_meta( $post->ID, '_page_description', true ) ?: get_the_excerpt();
+$subtitle    = get_post_meta( $post->ID, '_collection_subtitle', true ) ?: 'COLLECTION';
+$prod_ids_raw = get_post_meta( $post->ID, '_collection_produits', true ) ?: '';
+$prod_ids    = $prod_ids_raw ? array_filter(array_map('intval', explode(',', $prod_ids_raw))) : [];
 
 // Products in this collection
 $products = [];

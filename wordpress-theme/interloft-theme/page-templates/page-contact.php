@@ -8,8 +8,8 @@
 get_header();
 
 $globals     = interloft_get_globals();
-$subtitle    = get_field( 'page_subtitle' )    ?: 'Nous contacter';
-$description = get_field( 'page_description' ) ?: "Pour toute demande d'information concernant nos collections ou nos produits, contactez notre équipe. Nous vous répondrons dans les meilleurs délais.";
+$subtitle    = get_post_meta( get_the_ID(), '_page_subtitle', true )    ?: 'Nous contacter';
+$description = get_post_meta( get_the_ID(), '_page_description', true ) ?: "Pour toute demande d'information concernant nos collections ou nos produits, contactez notre équipe. Nous vous répondrons dans les meilleurs délais.";
 $showrooms   = interloft_get_showrooms();
 
 // Prefill from URL param

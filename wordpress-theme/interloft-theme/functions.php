@@ -1,7 +1,8 @@
 <?php
 /**
  * INTERloft Theme — functions.php
- * Handles: theme setup, CPTs, menus, ACF, enqueue, REST API
+ * Handles: theme setup, CPTs, menus, enqueue, Settings API
+ * Zero plugin dependencies — no ACF/plugin required.
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -13,7 +14,7 @@ define( 'INTERLOFT_URI', get_template_directory_uri() );
 // ─── Load includes ────────────────────────────────────────────────────────────
 require_once INTERLOFT_DIR . '/inc/post-types.php';
 require_once INTERLOFT_DIR . '/inc/taxonomies.php';
-require_once INTERLOFT_DIR . '/inc/acf-fields.php';
+require_once INTERLOFT_DIR . '/inc/meta-boxes.php';
 require_once INTERLOFT_DIR . '/inc/menus.php';
 require_once INTERLOFT_DIR . '/inc/theme-options.php';
 require_once INTERLOFT_DIR . '/inc/helpers.php';

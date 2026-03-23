@@ -4,8 +4,8 @@
  */
 get_header();
 
-$subtitle    = get_field( 'page_subtitle' )    ?: '';
-$description = get_field( 'page_description' ) ?: '';
+$subtitle    = get_post_meta( get_the_ID(), '_page_subtitle', true )    ?: '';
+$description = get_post_meta( get_the_ID(), '_page_description', true ) ?: '';
 ?>
 
 <div class="il-page bg-background">

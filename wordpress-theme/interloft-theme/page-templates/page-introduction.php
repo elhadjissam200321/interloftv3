@@ -7,9 +7,9 @@
  */
 get_header();
 
-$subtitle    = get_field( 'page_subtitle' )    ?: 'FONDÉE 2015';
-$description = get_field( 'page_description' ) ?: 'DIRECTRICE GÉNÉRALE ET CRÉATIVE : LEILA BOUTALEB';
-$content     = get_field( 'page_main_content' );
+$subtitle    = get_post_meta( get_the_ID(), '_page_subtitle', true )    ?: 'FONDÉE 2015';
+$description = get_post_meta( get_the_ID(), '_page_description', true ) ?: 'DIRECTRICE GÉNÉRALE ET CRÉATIVE : LEILA BOUTALEB';
+$content     = get_post_meta( get_the_ID(), '_page_main_content', true );
 
 // Default content paragraphs
 $default_paras = [
