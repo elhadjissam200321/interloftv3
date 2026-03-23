@@ -1,0 +1,17 @@
+/*
+Theme Name: INTERloft
+Theme URI: https://interloft.ma
+Author: INTERloft
+Author URI: https://interloft.ma
+Description: Custom WordPress theme for INTERloft — Maison de design contemporain marocain. Fully dynamic with Custom Post Types for Products, Collections, Collaborations, and Showrooms.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 8.0
+License: Private
+License URI: https://interloft.ma
+Text Domain: interloft
+Tags: luxury, furniture, moroccan, design, custom-post-types, acf
+*/
+
+/* Theme styles are loaded from assets/css/main.css via functions.php */
