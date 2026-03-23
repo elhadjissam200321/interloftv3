@@ -29,8 +29,8 @@ $globals = interloft_get_globals();
     </div>
 
     <!-- Main grid -->
-    <div style="padding:3rem 2rem 2rem;max-width:100%;">
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2.5rem 2rem;margin-bottom:2.5rem;">
+    <div style="padding:3rem 4rem 2rem;max-width:100%;">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2.5rem 2rem;margin-bottom:2.5rem;" class="il-footer-grid">
 
             <!-- Col 1: Interloft -->
             <div>

@@ -883,27 +883,7 @@ ul, ol { list-style: none; }
   opacity: 1;
 }
 
-/* ── Dropdown panel transitions ─────────────────────────────────────────────── */
-.il-dropdown__panel,
-.il-hero-dropdown__panel {
-  display: none;
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-.il-dropdown__panel.is-open,
-.il-hero-dropdown__panel.is-open {
-  opacity: 1;
-  transform: translateY(0);
-}
-.il-dropdown__chevron,
-.il-hero-dropdown__chevron {
-  transition: transform 0.25s ease;
-}
-.il-dropdown__chevron.is-open,
-.il-hero-dropdown__chevron.is-open {
-  transform: rotate(180deg);
-}
+/* Dropdown transitions moved to component-level rules */
 
 /* ── Hero slider transitions ────────────────────────────────────────────────── */
 .il-hero__slide {
@@ -1012,6 +992,19 @@ ul, ol { list-style: none; }
 
 /* ── Admin CSS hint ─────────────────────────────────────────────────────────── */
 .wp-admin-bar { top: auto !important; bottom: 0; }
+
+
+/* ── Footer responsive grid ─────────────────────────────────────────────────── */
+.il-footer-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 768px) {
+  .il-footer-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+
 
 /* ── Print ──────────────────────────────────────────────────────────────────── */
 @media print {

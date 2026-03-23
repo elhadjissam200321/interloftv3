@@ -25,8 +25,8 @@ $is_home     = is_front_page();
 $logo_id  = get_theme_mod('custom_logo');
 $logo_src = $logo_id
     ? wp_get_attachment_image_url($logo_id, 'full')
-    : INTERLOFT_URI . '/assets/images/logo.svg';
-$logo_src_w = INTERLOFT_URI . '/assets/images/logo-white.svg';
+    : (file_exists(INTERLOFT_DIR . '/assets/images/logo.png') ? INTERLOFT_URI . '/assets/images/logo.png' : 'https://interlfot10.vercel.app/images/logo.png');
+$logo_src_w = (file_exists(INTERLOFT_DIR . '/assets/images/logo-white.png') ? INTERLOFT_URI . '/assets/images/logo-white.png' : 'https://interlfot10.vercel.app/images/logo.png');
 ?>
 
 <?php if ( ! $is_home ) : ?>
@@ -244,37 +244,38 @@ $logo_src_w = INTERLOFT_URI . '/assets/images/logo-white.svg';
 
 <!-- ─── Search Modal ─────────────────────────────────────────────────── -->
 <div id="il-search-modal" class="il-search-modal"
-     aria-hidden="true" role="dialog" aria-label="Recherche"
-     style="position:fixed;inset:0;z-index:60;background:var(--background);display:flex;align-items:flex-start;justify-content:center;">
-    <div style="width:100%;max-width:680px;padding:4rem 2rem 2rem;position:relative;">
+     aria-hidden="true" role="dialog" aria-label="Recherche">
+    <!-- Backdrop -->
+    <div class="il-search-modal__backdrop" id="il-search-backdrop"></div>
+    <!-- Inner panel -->
+    <div class="il-search-modal__inner">
         <!-- Close -->
-        <button id="il-search-close" aria-label="Fermer la recherche"
-                style="position:absolute;top:1.5rem;right:2rem;background:none;border:none;cursor:pointer;color:var(--foreground);opacity:.6;transition:opacity .2s;">
+        <button id="il-search-close" class="il-search-modal__close" aria-label="Fermer la recherche">
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1">
                 <path d="M2 2L20 20M20 2L2 20"/>
             </svg>
         </button>
         <!-- Input -->
-        <div style="margin-bottom:2rem;">
-            <p style="font-family:var(--font-sans);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(26,22,20,.35);margin-bottom:.75rem;">Recherche</p>
-            <div style="position:relative;">
-                <input type="search"
-                       id="il-search-input"
-                       placeholder="Canapé, fauteuil, collection..."
-                       autocomplete="off" spellcheck="false"
-                       style="width:100%;font-family:var(--font-serif);font-size:clamp(1.25rem,3vw,1.75rem);font-weight:300;background:none;border:none;border-bottom:1px solid var(--border);padding:.5rem 2.5rem .5rem 0;color:var(--foreground);outline:none;letter-spacing:.02em;">
-                <svg style="position:absolute;right:0;top:50%;transform:translateY(-50%);opacity:.4;"
-                     width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <circle cx="6.5" cy="6.5" r="5"/><path d="M11 11L14.5 14.5"/>
-                </svg>
-            </div>
+        <div class="il-search-modal__header">
+            <p class="label-text" style="letter-spacing:.3em">Recherche</p>
+        </div>
+        <div class="il-search-modal__input-wrap">
+            <input type="search"
+                   id="il-search-input"
+                   class="il-search-modal__input"
+                   placeholder="Canapé, fauteuil, collection..."
+                   autocomplete="off" spellcheck="false">
+            <svg class="il-search-modal__icon"
+                 width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="6.5" cy="6.5" r="5"/><path d="M11 11L14.5 14.5"/>
+            </svg>
         </div>
         <!-- Results -->
-        <div id="il-search-results" aria-live="polite" style="min-height:60px;"></div>
+        <div id="il-search-results" class="il-search-modal__results" aria-live="polite"></div>
         <!-- Popular cats -->
-        <div id="il-search-cats">
-            <p style="font-family:var(--font-sans);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(26,22,20,.35);margin-bottom:1rem;">Catégories populaires</p>
-            <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
+        <div id="il-search-cats" class="il-search-modal__popular">
+            <p class="label-text" style="letter-spacing:.3em;margin-bottom:.75rem">Catégories populaires</p>
+            <div class="il-search-modal__cats">
                 <?php foreach ($categories as $cat) : ?>
                     <a href="<?php echo esc_url($cat['href']); ?>"
                        class="il-search-modal__cat-pill">

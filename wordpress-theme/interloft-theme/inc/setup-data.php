@@ -124,6 +124,12 @@ function interloft_setup_pages(): void {
             'page_template'=> 'page-templates/page-points-de-vente.php',
         ],
         [
+            'post_title'   => 'Mon Compte',
+            'post_name'    => 'mon-compte',
+            'post_content' => '',
+            'page_template'=> 'page-templates/page-mon-compte.php',
+        ],
+        [
             'post_title'   => 'Conditions Générales',
             'post_name'    => 'conditions',
             'post_content' => '',

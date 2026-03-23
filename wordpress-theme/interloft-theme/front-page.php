@@ -48,7 +48,7 @@ $slides      = interloft_get_hero_slides();
                 if ( $logo_id ) {
                     echo wp_get_attachment_image( $logo_id, 'full', false, [ 'class' => 'il-hero__logo-img' ] );
                 } else {
-                    echo '<img src="' . esc_url( INTERLOFT_URI ) . '/assets/images/logo-white.png" alt="INTERloft" class="il-hero__logo-img">';
+                    echo '<img src="' . esc_url( file_exists(INTERLOFT_DIR . '/assets/images/logo-white.png') ? INTERLOFT_URI . '/assets/images/logo-white.png' : 'https://interlfot10.vercel.app/images/logo.png' ) . '" alt="INTERloft" class="il-hero__logo-img">';
                 }
                 ?>
             </a>
