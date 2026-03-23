@@ -2,7 +2,7 @@
   "startupCommands": [
     "npm install; npm run dev"
   ],
-  "projectId": "29995abe-2e71-4c42-a8f9-14332752a0d6",
+  "projectId": "00218cec-051c-4909-ad22-bba18c8620c4",
   "templateId": "any",
   "detectedFramework": "nextjs"
 }
