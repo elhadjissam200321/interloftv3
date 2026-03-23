@@ -11,6 +11,9 @@ export interface Product {
   slug: string
   name: string
   category: ProductCategory
+  categories?: string[]               // multiple categories (besides primary)
+  collections?: string[]               // associated collections
+  body?: string                        // full body / rich content
   description: string
   materials: string[]
   dimensions: string

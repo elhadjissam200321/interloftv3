@@ -130,9 +130,28 @@ function interloft_get_collection_by_slug( string $slug ): ?array {
 
 function interloft_format_product( WP_Post $post ): array {
     $cats = get_the_terms( $post->ID, 'categorie-produit' );
-    $cat_slug = $cats && !is_wp_error($cats) ? $cats[0]->slug : '';
+    $cat_slug  = $cats && !is_wp_error($cats) ? $cats[0]->slug : '';
+    $cat_slugs = $cats && !is_wp_error($cats) ? array_map(fn($t)=>$t->slug, $cats) : [];
     $gallery = function_exists('get_field') ? (get_field('produit_galerie',$post->ID)?:[]) : [];
-    return [ 'id' => $post->ID, 'slug' => $post->post_name, 'name' => $post->post_title, 'description' => get_the_excerpt($post), 'content' => $post->post_content, 'category' => $cat_slug, 'materials' => function_exists('get_field')?(get_field('produit_materiaux',$post->ID)?:[]):[], 'dimensions' => function_exists('get_field')?(get_field('produit_dimensions',$post->ID)?:''):'', 'image' => get_the_post_thumbnail_url($post->ID,'interloft-card')?:INTERLOFT_URI.'/assets/images/placeholder.svg', 'gallery' => array_map(fn($img)=>is_array($img)?$img['url']:wp_get_attachment_url($img),$gallery), 'href' => get_permalink($post) ];
+    // Associated collections via relationship field
+    $coll_ids  = function_exists('get_field') ? (get_field('produit_collection',$post->ID)?:[]) : [];
+    $coll_ids  = is_array($coll_ids) ? $coll_ids : [ $coll_ids ];
+    $collections = array_filter(array_map(fn($id)=>get_post_field('post_name',$id), $coll_ids));
+    return [
+        'id'          => $post->ID,
+        'slug'        => $post->post_name,
+        'name'        => $post->post_title,
+        'description' => get_the_excerpt($post),
+        'body'        => $post->post_content,
+        'category'    => $cat_slug,
+        'categories'  => $cat_slugs,
+        'collections' => array_values($collections),
+        'materials'   => function_exists('get_field')?(get_field('produit_materiaux',$post->ID)?:[]):[],
+        'dimensions'  => function_exists('get_field')?(get_field('produit_dimensions',$post->ID)?:''):'',
+        'image'       => get_the_post_thumbnail_url($post->ID,'interloft-card')?:INTERLOFT_URI.'/assets/images/placeholder.svg',
+        'gallery'     => array_map(fn($img)=>is_array($img)?$img['url']:wp_get_attachment_url($img),$gallery),
+        'href'        => get_permalink($post),
+    ];
 }
 
 /* ─── SHOWROOMS ──────────────────────────────────────────────────────────── */

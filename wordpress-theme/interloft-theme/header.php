@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html <?php language_attributes(); ?> data-ambiance="ivoire">
+<?php $il_ambiance = interloft_option("global_ambiance", "ivoire"); ?>
+<html <?php language_attributes(); ?> data-ambiance="<?php echo esc_attr($il_ambiance); ?>">
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -295,6 +296,6 @@ $logo_src_w = INTERLOFT_URI . '/assets/images/logo-white.svg';
     </svg>
 </a>
 
-<?php get_template_part('partials/color-switcher'); ?>
+
 
 <main id="il-main" class="il-main">

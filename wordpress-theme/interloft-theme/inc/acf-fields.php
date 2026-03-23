@@ -235,3 +235,27 @@ function interloft_register_acf_fields() {
         'menu_order' => 0,
     ] );
 }
+
+
+// ── Ambiance (Color Theme) Field — appended to Global Options ──────────────
+add_action( 'acf/init', function() {
+    if ( ! function_exists( 'acf_add_local_field' ) ) return;
+    acf_add_local_field( [
+        'parent'        => 'group_global_options',
+        'key'           => 'field_global_ambiance',
+        'label'         => 'Ambiance — Thème de couleur',
+        'name'          => 'global_ambiance',
+        'type'          => 'select',
+        'instructions'  => 'Choisissez l\'ambiance de couleur du site. Remplace le sélecteur côté front-end.',
+        'choices'       => [
+            'ivoire' => 'Ivoire — Blanc chaud (#F8F5F0)',
+            'creme'  => 'Crème — Douceur sablée (#F2EDE4)',
+            'lin'    => 'Lin — Naturel tendre (#E8E0D5)',
+            'greige' => 'Greige — Chaleur profonde (#D9CFBF)',
+        ],
+        'default_value' => 'ivoire',
+        'allow_null'    => 0,
+        'ui'            => 1,
+        'return_format' => 'value',
+    ] );
+}, 20 );

@@ -10,7 +10,8 @@ $collections = interloft_get_collections();
 $slides      = interloft_get_hero_slides();
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?> data-ambiance="ivoire">
+<?php $il_ambiance = interloft_option("global_ambiance", "ivoire"); ?>
+<html <?php language_attributes(); ?> data-ambiance="<?php echo esc_attr($il_ambiance); ?>">
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">

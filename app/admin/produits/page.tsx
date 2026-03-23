@@ -1,15 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Search, X } from 'lucide-react'
-import { products as localProducts, categories as localCategories } from '@/lib/data'
+import { Plus, Pencil, Trash2, Search, X, ChevronDown } from 'lucide-react'
+import { products as localProducts, categories as localCategories, collections as localCollections } from '@/lib/data'
 
-type Product = typeof localProducts[0]
+type Product = (typeof localProducts)[0]
 
 const emptyProduct: Omit<Product, 'id'> = {
   slug: '',
   name: '',
   category: 'canapes',
+  categories: [],
+  collections: [],
+  body: '',
   description: '',
   materials: [],
   dimensions: '',
@@ -24,10 +27,12 @@ export default function AdminProduits() {
   const [isNew, setIsNew] = useState(false)
   const [form, setForm] = useState<Omit<Product, 'id'>>(emptyProduct)
   const [materialsInput, setMaterialsInput] = useState('')
+  const [galleryInput, setGalleryInput] = useState('')
 
-  const filtered = items.filter(p =>
-    p.name.toLowerCase().includes(search.toLowerCase()) ||
-    p.category.toLowerCase().includes(search.toLowerCase())
+  const filtered = items.filter(
+    (p) =>
+      p.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.category.toLowerCase().includes(search.toLowerCase())
   )
 
   function openNew() {
@@ -35,13 +40,27 @@ export default function AdminProduits() {
     setEditing(null)
     setForm(emptyProduct)
     setMaterialsInput('')
+    setGalleryInput('')
   }
 
   function openEdit(p: Product) {
     setEditing(p)
     setIsNew(false)
-    setForm({ slug: p.slug, name: p.name, category: p.category, description: p.description, materials: p.materials, dimensions: p.dimensions, image: p.image, gallery: p.gallery })
+    setForm({
+      slug: p.slug,
+      name: p.name,
+      category: p.category,
+      categories: p.categories ?? [],
+      collections: p.collections ?? [],
+      body: p.body ?? '',
+      description: p.description,
+      materials: p.materials,
+      dimensions: p.dimensions,
+      image: p.image,
+      gallery: p.gallery,
+    })
     setMaterialsInput(p.materials.join(', '))
+    setGalleryInput(p.gallery.join('\n'))
   }
 
   function closeModal() {
@@ -50,28 +69,63 @@ export default function AdminProduits() {
   }
 
   function handleSave() {
-    const materials = materialsInput.split(',').map(s => s.trim()).filter(Boolean)
+    const materials = materialsInput
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    const gallery = galleryInput
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
     if (isNew) {
-      const newProduct: Product = { ...form, id: String(Date.now()), materials }
-      setItems(prev => [newProduct, ...prev])
+      const newProduct: Product = { ...form, id: String(Date.now()), materials, gallery }
+      setItems((prev) => [newProduct, ...prev])
     } else if (editing) {
-      setItems(prev => prev.map(p => p.id === editing.id ? { ...editing, ...form, materials } : p))
+      setItems((prev) =>
+        prev.map((p) =>
+          p.id === editing.id ? { ...editing, ...form, materials, gallery } : p
+        )
+      )
     }
     closeModal()
   }
 
   function handleDelete(id: string) {
     if (confirm('Supprimer ce produit ?')) {
-      setItems(prev => prev.filter(p => p.id !== id))
+      setItems((prev) => prev.filter((p) => p.id !== id))
     }
+  }
+
+  function toggleCategory(id: string) {
+    setForm((f) => {
+      const cats = f.categories ?? []
+      return {
+        ...f,
+        categories: cats.includes(id) ? cats.filter((c) => c !== id) : [...cats, id],
+      }
+    })
+  }
+
+  function toggleCollection(id: string) {
+    setForm((f) => {
+      const cols = f.collections ?? []
+      return {
+        ...f,
+        collections: cols.includes(id) ? cols.filter((c) => c !== id) : [...cols, id],
+      }
+    })
   }
 
   return (
     <div className="p-6 md:p-10 pt-20 md:pt-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="font-serif text-3xl font-light tracking-wide text-foreground mb-1">Produits</h1>
-          <p className="text-sm font-sans text-foreground/40 font-light">{items.length} produit{items.length > 1 ? 's' : ''}</p>
+          <h1 className="font-serif text-3xl font-light tracking-wide text-foreground mb-1">
+            Produits
+          </h1>
+          <p className="text-sm font-sans text-foreground/40 font-light">
+            {items.length} produit{items.length > 1 ? 's' : ''}
+          </p>
         </div>
         <button
           onClick={openNew}
@@ -84,12 +138,16 @@ export default function AdminProduits() {
 
       {/* Search */}
       <div className="relative mb-6 max-w-xs">
-        <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground/30" />
+        <Search
+          size={14}
+          strokeWidth={1.5}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground/30"
+        />
         <input
           type="text"
           placeholder="Rechercher..."
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
           className="w-full pl-9 pr-4 py-2.5 bg-white border border-black/10 rounded-lg text-sm font-sans font-light text-foreground placeholder-foreground/30 focus:outline-none focus:border-black/30 transition-colors"
         />
       </div>
@@ -100,26 +158,59 @@ export default function AdminProduits() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-black/8">
-                <th className="text-left px-5 py-3.5 text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/35 font-normal">Nom</th>
-                <th className="text-left px-5 py-3.5 text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/35 font-normal hidden sm:table-cell">Catégorie</th>
-                <th className="text-left px-5 py-3.5 text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/35 font-normal hidden lg:table-cell">Dimensions</th>
-                <th className="text-right px-5 py-3.5 text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/35 font-normal">Actions</th>
+                <th className="text-left px-5 py-3.5 text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/35 font-normal">
+                  Nom
+                </th>
+                <th className="text-left px-5 py-3.5 text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/35 font-normal hidden sm:table-cell">
+                  Catégories
+                </th>
+                <th className="text-left px-5 py-3.5 text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/35 font-normal hidden lg:table-cell">
+                  Collections
+                </th>
+                <th className="text-right px-5 py-3.5 text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/35 font-normal">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5">
-              {filtered.map(p => (
+              {filtered.map((p) => (
                 <tr key={p.id} className="hover:bg-black/[0.02] transition-colors">
                   <td className="px-5 py-4">
                     <p className="text-sm font-sans font-light text-foreground">{p.name}</p>
-                    <p className="text-[10px] font-sans text-foreground/35 mt-0.5 tracking-wide">{p.slug}</p>
+                    <p className="text-[10px] font-sans text-foreground/35 mt-0.5 tracking-wide">
+                      {p.slug}
+                    </p>
                   </td>
                   <td className="px-5 py-4 hidden sm:table-cell">
-                    <span className="inline-block px-2.5 py-1 rounded-full bg-black/5 text-[10px] tracking-[0.1em] uppercase font-sans text-foreground/60">
-                      {localCategories.find(c => c.id === p.category)?.label || p.category}
-                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      <span className="inline-block px-2 py-1 rounded-full bg-black/5 text-[9px] tracking-[0.1em] uppercase font-sans text-foreground/60">
+                        {localCategories.find((c) => c.id === p.category)?.label || p.category}
+                      </span>
+                      {(p.categories ?? []).map((c) => (
+                        <span
+                          key={c}
+                          className="inline-block px-2 py-1 rounded-full bg-black/5 text-[9px] tracking-[0.1em] uppercase font-sans text-foreground/40"
+                        >
+                          {localCategories.find((x) => x.id === c)?.label || c}
+                        </span>
+                      ))}
+                    </div>
                   </td>
                   <td className="px-5 py-4 hidden lg:table-cell">
-                    <p className="text-xs font-sans font-light text-foreground/50">{p.dimensions}</p>
+                    <div className="flex flex-wrap gap-1">
+                      {(p.collections ?? []).length === 0 ? (
+                        <span className="text-[10px] font-sans text-foreground/25">—</span>
+                      ) : (
+                        (p.collections ?? []).map((cid) => (
+                          <span
+                            key={cid}
+                            className="inline-block px-2 py-1 rounded-full bg-black/5 text-[9px] tracking-[0.1em] uppercase font-sans text-foreground/50"
+                          >
+                            {localCollections.find((x) => x.id === cid)?.label || cid}
+                          </span>
+                        ))
+                      )}
+                    </div>
                   </td>
                   <td className="px-5 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -143,7 +234,10 @@ export default function AdminProduits() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-5 py-10 text-center text-sm font-sans text-foreground/30 font-light">
+                  <td
+                    colSpan={4}
+                    className="px-5 py-10 text-center text-sm font-sans text-foreground/30 font-light"
+                  >
                     Aucun produit trouvé.
                   </td>
                 </tr>
@@ -153,40 +247,166 @@ export default function AdminProduits() {
         </div>
       </div>
 
-      {/* Modal */}
+      {/* ── Modal ── */}
       {(isNew || editing) && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="absolute inset-0 bg-black/30" onClick={closeModal} />
-          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+            {/* Header */}
             <div className="sticky top-0 bg-white border-b border-black/8 px-6 py-4 flex items-center justify-between z-10">
               <h2 className="font-serif text-xl font-light tracking-wide">
                 {isNew ? 'Nouveau produit' : 'Modifier le produit'}
               </h2>
-              <button onClick={closeModal} className="text-foreground/40 hover:text-foreground transition-colors">
+              <button
+                onClick={closeModal}
+                className="text-foreground/40 hover:text-foreground transition-colors"
+              >
                 <X size={18} strokeWidth={1.5} />
               </button>
             </div>
+
             <div className="p-6 flex flex-col gap-5">
-              <Field label="Nom" value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} />
-              <Field label="Slug (URL)" value={form.slug} onChange={v => setForm(f => ({ ...f, slug: v }))} />
+              {/* Name + Slug */}
+              <div className="grid grid-cols-2 gap-4">
+                <Field
+                  label="Nom"
+                  value={form.name}
+                  onChange={(v) => setForm((f) => ({ ...f, name: v }))}
+                />
+                <Field
+                  label="Slug (URL)"
+                  value={form.slug}
+                  onChange={(v) => setForm((f) => ({ ...f, slug: v }))}
+                />
+              </div>
+
+              {/* Primary Category */}
               <div>
-                <label className="block text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/40 mb-2">Catégorie</label>
+                <label className="block text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/40 mb-2">
+                  Catégorie principale
+                </label>
                 <select
                   value={form.category}
-                  onChange={e => setForm(f => ({ ...f, category: e.target.value as any }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, category: e.target.value as any }))
+                  }
                   className="w-full px-3 py-2.5 bg-[#f7f6f4] border border-black/10 rounded-lg text-sm font-sans font-light text-foreground focus:outline-none focus:border-black/30 transition-colors"
                 >
-                  {localCategories.map(c => (
-                    <option key={c.id} value={c.id}>{c.label}</option>
+                  {localCategories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
                   ))}
                 </select>
               </div>
-              <Field label="Description" value={form.description} onChange={v => setForm(f => ({ ...f, description: v }))} multiline />
-              <Field label="Matériaux (séparés par virgule)" value={materialsInput} onChange={setMaterialsInput} />
-              <Field label="Dimensions" value={form.dimensions} onChange={v => setForm(f => ({ ...f, dimensions: v }))} />
-              <Field label="Image principale (URL)" value={form.image} onChange={v => setForm(f => ({ ...f, image: v }))} />
-              <div className="flex justify-end gap-3 pt-2">
-                <button onClick={closeModal} className="px-4 py-2.5 text-sm font-sans font-light text-foreground/50 hover:text-foreground transition-colors">
+
+              {/* Additional Categories */}
+              <div>
+                <label className="block text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/40 mb-2">
+                  Catégories supplémentaires
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {localCategories
+                    .filter((c) => c.id !== form.category)
+                    .map((c) => {
+                      const active = (form.categories ?? []).includes(c.id)
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => toggleCategory(c.id)}
+                          className={`px-3 py-1.5 rounded-full text-[10px] tracking-[0.1em] uppercase font-sans border transition-all ${
+                            active
+                              ? 'bg-black text-white border-black'
+                              : 'bg-transparent text-foreground/50 border-black/15 hover:border-black/30'
+                          }`}
+                        >
+                          {c.label}
+                        </button>
+                      )
+                    })}
+                </div>
+              </div>
+
+              {/* Collections */}
+              <div>
+                <label className="block text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/40 mb-2">
+                  Collections associées
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {localCollections.map((col) => {
+                    const active = (form.collections ?? []).includes(col.id)
+                    return (
+                      <button
+                        key={col.id}
+                        type="button"
+                        onClick={() => toggleCollection(col.id)}
+                        className={`px-3 py-1.5 rounded-full text-[10px] tracking-[0.1em] uppercase font-sans border transition-all ${
+                          active
+                            ? 'bg-black text-white border-black'
+                            : 'bg-transparent text-foreground/50 border-black/15 hover:border-black/30'
+                        }`}
+                      >
+                        {col.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Description */}
+              <Field
+                label="Description courte"
+                value={form.description}
+                onChange={(v) => setForm((f) => ({ ...f, description: v }))}
+                multiline
+                rows={3}
+              />
+
+              {/* Body content */}
+              <Field
+                label="Contenu principal (corps de page)"
+                value={form.body ?? ''}
+                onChange={(v) => setForm((f) => ({ ...f, body: v }))}
+                multiline
+                rows={6}
+              />
+
+              {/* Materials */}
+              <Field
+                label="Matériaux (séparés par virgule)"
+                value={materialsInput}
+                onChange={setMaterialsInput}
+              />
+
+              {/* Dimensions */}
+              <Field
+                label="Dimensions"
+                value={form.dimensions}
+                onChange={(v) => setForm((f) => ({ ...f, dimensions: v }))}
+              />
+
+              {/* Image */}
+              <Field
+                label="Image principale (URL)"
+                value={form.image}
+                onChange={(v) => setForm((f) => ({ ...f, image: v }))}
+              />
+
+              {/* Gallery */}
+              <Field
+                label="Galerie (une URL par ligne)"
+                value={galleryInput}
+                onChange={setGalleryInput}
+                multiline
+                rows={3}
+              />
+
+              <div className="flex justify-end gap-3 pt-2 border-t border-black/5">
+                <button
+                  onClick={closeModal}
+                  className="px-4 py-2.5 text-sm font-sans font-light text-foreground/50 hover:text-foreground transition-colors"
+                >
                   Annuler
                 </button>
                 <button
@@ -204,15 +424,41 @@ export default function AdminProduits() {
   )
 }
 
-function Field({ label, value, onChange, multiline }: { label: string; value: string; onChange: (v: string) => void; multiline?: boolean }) {
-  const cls = "w-full px-3 py-2.5 bg-[#f7f6f4] border border-black/10 rounded-lg text-sm font-sans font-light text-foreground placeholder-foreground/30 focus:outline-none focus:border-black/30 transition-colors resize-none"
+function Field({
+  label,
+  value,
+  onChange,
+  multiline,
+  rows = 3,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  multiline?: boolean
+  rows?: number
+}) {
+  const cls =
+    'w-full px-3 py-2.5 bg-[#f7f6f4] border border-black/10 rounded-lg text-sm font-sans font-light text-foreground placeholder-foreground/30 focus:outline-none focus:border-black/30 transition-colors resize-none'
   return (
     <div>
-      <label className="block text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/40 mb-2">{label}</label>
-      {multiline
-        ? <textarea rows={3} value={value} onChange={e => onChange(e.target.value)} className={cls} />
-        : <input type="text" value={value} onChange={e => onChange(e.target.value)} className={cls} />
-      }
+      <label className="block text-[10px] tracking-[0.2em] uppercase font-sans text-foreground/40 mb-2">
+        {label}
+      </label>
+      {multiline ? (
+        <textarea
+          rows={rows}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={cls}
+        />
+      ) : (
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={cls}
+        />
+      )}
     </div>
   )
 }
