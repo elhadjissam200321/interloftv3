@@ -20,6 +20,7 @@ require_once INTERLOFT_DIR . '/inc/theme-options.php';
 require_once INTERLOFT_DIR . '/inc/helpers.php';
 require_once INTERLOFT_DIR . '/inc/ajax.php';
 require_once INTERLOFT_DIR . '/inc/shortcodes.php';
+require_once INTERLOFT_DIR . '/inc/setup-data.php';
 
 // ─── Theme Setup ──────────────────────────────────────────────────────────────
 add_action( 'after_setup_theme', function() {
