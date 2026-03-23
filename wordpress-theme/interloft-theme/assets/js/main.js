@@ -2,7 +2,8 @@
  * INTERloft Theme – Main JavaScript
  * Handles: preloader, navbar, dropdowns, mobile menu,
  *          search modal, hero slider, product gallery,
- *          contact form, newsletter form, favorites.
+ *          contact form, newsletter form, favorites,
+ *          color switcher (ambiance), anti-inspect protection.
  */
 
 (function () {
@@ -809,6 +810,246 @@
   }
 
   /* ─────────────────────────────────────────
+     17. AMBIANCE COLOR SWITCHER
+         Mirrors Next.js ColorSwitcher exactly.
+  ───────────────────────────────────────── */
+  var AMBIANCE_KEY = 'interloft-ambiance-v3';
+  var DEFAULT_AMBIANCE = 'ivoire';
+
+  var AMBIANCE_SWATCHES = {
+    ivoire:  'linear-gradient(135deg,#F8F5F0 0%,#EDE7DC 100%)',
+    creme:   'linear-gradient(135deg,#F2EDE4 0%,#DDD3C5 100%)',
+    lin:     'linear-gradient(135deg,#E8E0D5 0%,#D4C8B8 100%)',
+    greige:  'linear-gradient(135deg,#D9CFBF 0%,#C5B9A5 100%)',
+  };
+
+  function applyAmbiance(id) {
+    document.documentElement.setAttribute('data-ambiance', id);
+    // Update toggle swatch
+    var swatch = document.getElementById('il-switcher-swatch');
+    if (swatch && AMBIANCE_SWATCHES[id]) {
+      swatch.style.background = AMBIANCE_SWATCHES[id];
+    }
+    // Update active dot indicators
+    document.querySelectorAll('.il-ambiance-btn').forEach(function (btn) {
+      var dot  = btn.querySelector('.il-ambiance-dot');
+      var isActive = btn.dataset.ambiance === id;
+      btn.style.borderColor = isActive ? 'rgba(26,22,20,.5)' : '';
+      btn.style.background  = isActive ? 'rgba(26,22,20,.04)' : '';
+      if (dot) dot.style.display = isActive ? 'block' : 'none';
+    });
+  }
+
+  function initColorSwitcher() {
+    var panel      = document.getElementById('il-switcher-panel');
+    var toggleBtn  = document.getElementById('il-switcher-toggle');
+    var closeBtn   = document.getElementById('il-switcher-close');
+    var resetBtn   = document.getElementById('il-switcher-reset');
+    var chevron    = document.getElementById('il-switcher-chevron');
+    var ambianceBtns = document.querySelectorAll('.il-ambiance-btn');
+    var switcher   = document.getElementById('il-color-switcher');
+
+    if (!panel || !toggleBtn) return;
+
+    // Load saved ambiance
+    var saved = DEFAULT_AMBIANCE;
+    try { saved = localStorage.getItem(AMBIANCE_KEY) || DEFAULT_AMBIANCE; } catch(e) {}
+    applyAmbiance(saved);
+
+    function openPanel() {
+      panel.style.display = 'block';
+      if (chevron) chevron.style.transform = 'rotate(90deg)';
+    }
+    function closePanel() {
+      panel.style.display = 'none';
+      if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (panel.style.display === 'none' || !panel.style.display) {
+        openPanel();
+      } else {
+        closePanel();
+      }
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closePanel);
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        applyAmbiance(DEFAULT_AMBIANCE);
+        try { localStorage.removeItem(AMBIANCE_KEY); } catch(e) {}
+      });
+    }
+
+    ambianceBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.dataset.ambiance;
+        applyAmbiance(id);
+        try { localStorage.setItem(AMBIANCE_KEY, id); } catch(e) {}
+      });
+    });
+
+    // Close on outside click
+    document.addEventListener('click', function (e) {
+      if (switcher && !switcher.contains(e.target)) {
+        closePanel();
+      }
+    });
+  }
+
+  /* ─────────────────────────────────────────
+     18. NAVBAR DESKTOP RESPONSIVE
+         Show .il-navbar__nav on md+, hide mobile controls.
+  ───────────────────────────────────────── */
+  function initNavbarResponsive() {
+    var desktopNav    = document.querySelector('.il-navbar__nav');
+    var mobileCtrl    = document.querySelector('.il-navbar__mobile-controls');
+    if (!desktopNav || !mobileCtrl) return;
+
+    function adjust() {
+      if (window.innerWidth >= 768) {
+        desktopNav.style.display = 'flex';
+        mobileCtrl.style.display = 'none';
+      } else {
+        desktopNav.style.display = 'none';
+        mobileCtrl.style.display = 'flex';
+      }
+    }
+    adjust();
+    window.addEventListener('resize', adjust);
+  }
+
+  /* ─────────────────────────────────────────
+     19. FOOTER NEWSLETTER (JS toggle)
+  ───────────────────────────────────────── */
+  function initFooterNewsletterToggle() {
+    var toggle = document.getElementById('newsletterToggle');
+    var panel  = document.getElementById('il-newsletter-panel');
+    if (!toggle || !panel) return;
+
+    toggle.addEventListener('click', function () {
+      var isOpen = panel.style.maxHeight && panel.style.maxHeight !== '0px';
+      if (isOpen) {
+        panel.style.maxHeight = '0';
+        panel.style.opacity   = '0';
+        toggle.style.textDecoration = '';
+      } else {
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+        panel.style.opacity   = '1';
+        toggle.style.textDecoration = 'underline';
+        toggle.style.textUnderlineOffset = '4px';
+      }
+    });
+
+    // Newsletter form submission
+    var form       = document.getElementById('newsletterFormEl');
+    var successMsg = document.getElementById('newsletterSuccess');
+    var msgEl      = panel.querySelector('.il-newsletter-msg');
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = form.querySelector('[name="email"]');
+        if (!email || !email.value.trim() || !isValidEmail(email.value)) return;
+
+        if (!window.interloftData) {
+          // No AJAX: just show success
+          if (form) form.style.display = 'none';
+          if (successMsg) successMsg.style.display = 'block';
+          return;
+        }
+
+        var fd = new FormData();
+        fd.append('action', 'interloft_newsletter');
+        fd.append('nonce', interloftData.nonce);
+        fd.append('email', email.value.trim());
+
+        fetch(interloftData.ajaxUrl, { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data.success) {
+              if (form) form.style.display = 'none';
+              if (successMsg) successMsg.style.display = 'block';
+            }
+          });
+      });
+    }
+  }
+
+  /* ─────────────────────────────────────────
+     20. ANTI-INSPECT / COPY PROTECTION
+  ───────────────────────────────────────── */
+  function initContentProtection() {
+    // Disable right-click context menu
+    document.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      return false;
+    });
+
+    // Disable text selection via CSS
+    document.documentElement.style.webkitUserSelect = 'none';
+    document.documentElement.style.mozUserSelect    = 'none';
+    document.documentElement.style.msUserSelect     = 'none';
+    document.documentElement.style.userSelect       = 'none';
+
+    // Disable copy (Ctrl+C / Cmd+C)
+    document.addEventListener('copy', function (e) {
+      e.preventDefault();
+      return false;
+    });
+
+    // Disable cut
+    document.addEventListener('cut', function (e) {
+      e.preventDefault();
+      return false;
+    });
+
+    // Disable drag (drag-to-copy)
+    document.addEventListener('dragstart', function (e) {
+      e.preventDefault();
+      return false;
+    });
+
+    // Disable DevTools keyboard shortcuts
+    document.addEventListener('keydown', function (e) {
+      // F12
+      if (e.key === 'F12') { e.preventDefault(); return false; }
+      // Ctrl+Shift+I / Cmd+Opt+I (inspect)
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'I' || e.key === 'i')) { e.preventDefault(); return false; }
+      // Ctrl+Shift+J / Cmd+Opt+J (console)
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'J' || e.key === 'j')) { e.preventDefault(); return false; }
+      // Ctrl+Shift+C (element inspector)
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'C' || e.key === 'c')) { e.preventDefault(); return false; }
+      // Ctrl+U (view source)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'U' || e.key === 'u')) { e.preventDefault(); return false; }
+      // Ctrl+S (save page)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'S' || e.key === 's')) { e.preventDefault(); return false; }
+      // Ctrl+A (select all)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); return false; }
+    });
+
+    // DevTools detection: if devtools are open, redirect or blur content
+    var devtoolsOpen = false;
+    var threshold = 160;
+    setInterval(function () {
+      var widthDiff  = window.outerWidth  - window.innerWidth  > threshold;
+      var heightDiff = window.outerHeight - window.innerHeight > threshold;
+      if (widthDiff || heightDiff) {
+        if (!devtoolsOpen) {
+          devtoolsOpen = true;
+          document.body.style.filter = 'blur(8px)';
+        }
+      } else {
+        if (devtoolsOpen) {
+          devtoolsOpen = false;
+          document.body.style.filter = '';
+        }
+      }
+    }, 1000);
+  }
+
+  /* ─────────────────────────────────────────
      UTILITIES
   ───────────────────────────────────────── */
   function isValidEmail(email) {
@@ -826,6 +1067,7 @@
   ───────────────────────────────────────── */
   function init() {
     initPreloader();
+    initNavbarResponsive();
     initDropdowns();
     initHeroDropdowns();
     initMobileMenu();
@@ -838,8 +1080,11 @@
     initScrollEffects();
     initRevealOnScroll();
     initFooterNewsletter();
+    initFooterNewsletterToggle();
     initBackToTop();
     initCopyLinks();
+    initColorSwitcher();
+    initContentProtection();
   }
 
   if (document.readyState === 'loading') {
