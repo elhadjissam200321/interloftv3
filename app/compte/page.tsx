@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import Navbar from '@/components/navbar'
-import { User, Heart, Settings, LogOut } from 'lucide-react'
+import { User, Heart, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import LogoutButton from '@/components/logout-button'
 import ProfileEditForm from '@/components/profile-edit-form'
 import FavoritesList from '@/components/favorites-list'
@@ -40,6 +40,7 @@ export default async function ComptePage() {
   const firstName = user.user_metadata?.first_name || ''
   const lastName = user.user_metadata?.last_name || ''
   const displayName = firstName && lastName ? `${firstName} ${lastName}` : user.email
+  const isAdmin = user.user_metadata?.is_admin === true || user.user_metadata?.is_admin === 'true'
 
   return (
     <div className="min-h-screen bg-background">
@@ -109,6 +110,28 @@ export default async function ComptePage() {
                 <LogoutButton />
               </div>
             </div>
+
+            {/* Admin Card — only shown to admin users */}
+            {isAdmin && (
+              <div className="border border-border p-8 md:col-span-2 bg-foreground/[0.015]">
+                <div className="flex items-start gap-4 mb-6">
+                  <div className="w-12 h-12 bg-foreground/10 flex items-center justify-center">
+                    <LayoutDashboard size={24} strokeWidth={1} className="text-foreground" />
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-xl text-foreground mb-1">Administration</h2>
+                    <p className="text-sm text-muted-foreground">Gérer les produits, collections, contenu et paramètres du site</p>
+                  </div>
+                </div>
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-foreground text-background text-xs tracking-[0.15em] uppercase font-sans hover:bg-foreground/80 transition-colors"
+                >
+                  <LayoutDashboard size={13} strokeWidth={1.5} />
+                  Accéder au panneau d'administration
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Back Link */}

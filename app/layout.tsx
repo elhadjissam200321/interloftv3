@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
 import './globals.css'
 import Preloader from '@/components/preloader'
-import ColorSwitcher from '@/components/color-switcher'
 import WhatsappButton from '@/components/whatsapp-button'
+import AmbianceProvider from '@/components/ambiance-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { Analytics } from '@vercel/analytics/react'
 
@@ -42,10 +42,10 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${cormorant.variable} ${inter.variable}`} data-scroll-behavior="smooth" style={{ scrollBehavior: 'smooth' }} suppressHydrationWarning>
       <body className="font-sans antialiased bg-background text-foreground" suppressHydrationWarning>
+        <AmbianceProvider />
         <Preloader />
         {children}
         <Analytics />
-        <ColorSwitcher />
         <WhatsappButton />
         <Toaster />
       </body>

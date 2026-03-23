@@ -25,7 +25,7 @@ const cards = [
   },
   {
     label: 'Paramètres',
-    description: 'Informations générales : contact, réseaux, branding.',
+    description: 'Contact, réseaux, branding et ambiance de couleur du site.',
     href: '/admin/parametres',
     icon: Settings,
     color: 'bg-purple-50',

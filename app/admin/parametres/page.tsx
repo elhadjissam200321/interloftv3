@@ -1,7 +1,41 @@
 'use client'
 
-import { useState } from 'react'
-import { Save, Plus, Trash2 } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Save, Plus, Trash2, Check } from 'lucide-react'
+
+const STORAGE_KEY = 'interloft-ambiance-v3'
+const DEFAULT_AMBIANCE = 'ivoire'
+
+const AMBIANCES = [
+  {
+    id: 'ivoire',
+    name: 'Ivoire',
+    desc: 'Blanc chaud',
+    from: '#F8F5F0',
+    to: '#EDE7DC',
+  },
+  {
+    id: 'creme',
+    name: 'Crème',
+    desc: 'Douceur sablée',
+    from: '#F2EDE4',
+    to: '#DDD3C5',
+  },
+  {
+    id: 'lin',
+    name: 'Lin',
+    desc: 'Naturel tendre',
+    from: '#E8E0D5',
+    to: '#D4C8B8',
+  },
+  {
+    id: 'greige',
+    name: 'Greige',
+    desc: 'Chaleur profonde',
+    from: '#D9CFBF',
+    to: '#C5B9A5',
+  },
+]
 
 const defaultSettings = {
   phone: '+212 660-252070',
@@ -15,6 +49,33 @@ const defaultSettings = {
 export default function AdminParametres() {
   const [settings, setSettings] = useState(defaultSettings)
   const [saved, setSaved] = useState(false)
+  const [activeAmbiance, setActiveAmbiance] = useState(DEFAULT_AMBIANCE)
+  const [ambianceSaved, setAmbianceSaved] = useState(false)
+
+  // Load saved ambiance on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      if (saved && AMBIANCES.find(a => a.id === saved)) {
+        setActiveAmbiance(saved)
+      }
+    } catch {}
+  }, [])
+
+  function handleSelectAmbiance(id: string) {
+    setActiveAmbiance(id)
+    // Apply immediately on the page
+    document.documentElement.setAttribute('data-ambiance', id)
+  }
+
+  function handleSaveAmbiance() {
+    try {
+      localStorage.setItem(STORAGE_KEY, activeAmbiance)
+    } catch {}
+    document.documentElement.setAttribute('data-ambiance', activeAmbiance)
+    setAmbianceSaved(true)
+    setTimeout(() => setAmbianceSaved(false), 2500)
+  }
 
   function handleSave() {
     // In production: save to Supabase/DB
@@ -39,7 +100,7 @@ export default function AdminParametres() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="font-serif text-3xl font-light tracking-wide text-foreground mb-1">Paramètres</h1>
-          <p className="text-sm font-sans text-foreground/40 font-light">Informations de contact et branding global.</p>
+          <p className="text-sm font-sans text-foreground/40 font-light">Informations de contact, branding et ambiance.</p>
         </div>
         <button
           onClick={handleSave}
@@ -53,6 +114,61 @@ export default function AdminParametres() {
       </div>
 
       <div className="flex flex-col gap-6">
+
+        {/* ── Ambiance (Color Theme) ── */}
+        <div className="bg-white rounded-xl border border-black/8 p-6">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-[10px] tracking-[0.25em] uppercase font-sans text-foreground/35">Ambiance — Thème de couleur</h2>
+            <button
+              onClick={handleSaveAmbiance}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase font-sans rounded-lg transition-all ${
+                ambianceSaved ? 'bg-green-600 text-white' : 'bg-black/8 text-foreground/60 hover:bg-black/12 hover:text-foreground'
+              }`}
+            >
+              {ambianceSaved ? <Check size={11} strokeWidth={2} /> : <Save size={11} strokeWidth={1.5} />}
+              {ambianceSaved ? 'Appliqué' : 'Appliquer'}
+            </button>
+          </div>
+          <p className="text-xs font-sans text-foreground/40 font-light mb-4 leading-relaxed">
+            Choisissez l'ambiance de couleur affichée sur l'ensemble du site. Ce réglage remplace le sélecteur frontal.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {AMBIANCES.map((amb) => {
+              const isActive = activeAmbiance === amb.id
+              return (
+                <button
+                  key={amb.id}
+                  onClick={() => handleSelectAmbiance(amb.id)}
+                  className={`flex items-center gap-3 w-full px-3 py-3 border rounded-lg transition-all cursor-pointer text-left ${
+                    isActive
+                      ? 'border-foreground/40 bg-foreground/[0.03] shadow-sm'
+                      : 'border-black/8 hover:border-foreground/20 hover:bg-foreground/[0.02]'
+                  }`}
+                >
+                  {/* Gradient swatch */}
+                  <div
+                    className="w-10 h-8 flex-shrink-0 rounded border border-black/10"
+                    style={{
+                      background: `linear-gradient(135deg, ${amb.from} 0%, ${amb.to} 100%)`,
+                    }}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-sans text-[11px] font-medium tracking-wide text-foreground">
+                      {amb.name}
+                    </p>
+                    <p className="font-sans text-[9px] tracking-[0.1em] text-muted-foreground mt-0.5">
+                      {amb.desc}
+                    </p>
+                  </div>
+                  {isActive && (
+                    <div className="w-2 h-2 rounded-full bg-foreground flex-shrink-0" />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
         {/* Contact */}
         <Section title="Contact">
           <Field label="Téléphone" value={settings.phone} onChange={v => setSettings(s => ({ ...s, phone: v }))} />

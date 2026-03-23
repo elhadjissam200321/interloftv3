@@ -3,14 +3,14 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
-import { Search, User, X } from 'lucide-react'
+import { Search, User, X, LayoutDashboard } from 'lucide-react'
 import ProductsDropdown from './products-dropdown'
 import CollectionsDropdown from './collections-dropdown'
 import MobileProductsMenu from './mobile-products-menu'
 import MobileCollectionsMenu from './mobile-collections-menu'
 import SearchModal from './search-modal'
 
-export default function NavbarClient({ uiStrings }: { uiStrings?: any }) {
+export default function NavbarClient({ uiStrings, isAdmin }: { uiStrings?: any; isAdmin?: boolean }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -81,6 +81,16 @@ export default function NavbarClient({ uiStrings }: { uiStrings?: any }) {
               >
                 <Search size={16} strokeWidth={1.5} />
               </button>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  aria-label="Administration"
+                  title="Panneau d'administration"
+                  className="text-foreground/70 hover:text-foreground transition-colors"
+                >
+                  <LayoutDashboard size={16} strokeWidth={1.5} />
+                </Link>
+              )}
               <Link
                 href="/compte"
                 aria-label="Compte"
